@@ -16,7 +16,7 @@ Agent 的规划回复只有在真实工具结果确认后才算完成。模型�
 
 附件以分段流写入本机临时目录，处理后即删除。统一的 8 MB 限制已移除；当前传输处理上限为 128 MB。图片仍受帕朵模型接口的 6 MB 限制；EPUB 本体最多 100 MB，导入正文最多 3000 万字符。每条消息只能附加一个文件。
 
-在本目录安装依赖 `pywebview` 与 `pyinstaller` 后，运行 `python -m PyInstaller PardoAgent.spec` 构建桌面版。双击构建输出中的 `PardoAgent.exe` 打开独立窗口，并保留整个 `PardoAgent` 文件夹。程序会在本机启动所需服务，并在窗口关闭时停止。Agent 默认读取帕朵一号发布目录 `outputs/data` 中的数据库和模型配置；可通过 `PARDO_DATA_ROOT` 环境变量指定帕朵可执行文件所在目录。
+在本目录安装依赖 `pywebview` 与 `pyinstaller` 后，运行 `python -m PyInstaller PardoAgent.spec` 构建桌面版。发布时将构建结果中的 `PardoAgent.exe` 和 `_internal` 文件夹与最新版 `帕朵一号-v*.exe` 放在同一层，双击 `PardoAgent.exe` 打开独立窗口。Agent 自动寻找同层版本号最高的帕朵一号程序；也可通过 `PARDO_EXE` 指定路径。本体在该层的 `data` 文件夹保存数据库和 API 配置，分享 ZIP 不包含 `data` 或个人配置。
 
 桌面窗口采用无边框样式。拖动顶部应用标题栏可移动窗口；右上角依次提供最小化、最大化或还原、关闭。浏览器预览页面不显示这组桌面窗口按钮。
 

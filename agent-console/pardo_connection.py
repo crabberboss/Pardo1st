@@ -10,10 +10,11 @@ import time
 import urllib.request
 import urllib.error
 from pathlib import Path
+import re
 
 
 RUNTIME_FILE = Path(os.environ.get("LOCALAPPDATA", str(Path.home()))) / "PardoOne" / "runtime.json"
-DEFAULT_EXE = Path(r"C:\Users\lenovo\Documents\Codex\2026-08-11\llm\outputs\帕朵一号\帕朵一号-v2.9.25.exe")
+PARDO_EXE_NAME = re.compile(r"帕朵一号-v(\d+(?:\.\d+)*)\.exe$", re.I)
 
 
 def discover() -> dict | None:
@@ -35,8 +36,16 @@ def executable() -> Path:
     explicit = os.environ.get("PARDO_EXE")
     if explicit:
         return Path(explicit)
-    beside_agent = Path(sys.executable).resolve().parent.parent / DEFAULT_EXE.name
-    return beside_agent if beside_agent.is_file() else DEFAULT_EXE
+    release_dir = (Path(sys.executable).resolve().parent if getattr(sys, "frozen", False)
+                   else Path(__file__).resolve().parent)
+    candidates = []
+    for path in release_dir.glob("帕朵一号-v*.exe"):
+        match = PARDO_EXE_NAME.fullmatch(path.name)
+        if match:
+            candidates.append((tuple(int(part) for part in match.group(1).split(".")), path))
+    if candidates:
+        return max(candidates, key=lambda item: item[0])[1]
+    raise RuntimeError(f"找不到帕朵一号程序；请将帕朵一号 EXE 放在 {release_dir}，或设置 PARDO_EXE。")
 
 
 def connect_or_start(timeout: float = 60) -> dict:
